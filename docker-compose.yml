@@ -1,0 +1,100 @@
+x-viewer-common: &viewer_common
+  build:
+    context: .
+    dockerfile: Dockerfile.viewer
+  image: spyowl-viewer:local
+  environment:
+    PROJECT_NAME: "${PROJECT_NAME:-}"
+    LIGHTHOUSE_OUTPUT_ROOT: "${LIGHTHOUSE_OUTPUT_ROOT:-/lighthouse-output}"
+    PORT: "${VIEWER_PORT:-3001}"
+    HOST: "0.0.0.0"
+    SPYOWL_VIEWER_CONFIG_ROOT: "${SPYOWL_VIEWER_CONFIG_ROOT:-/spyowl-viewer-config}"
+    CHOKIDAR_USE_POLLING: "${CHOKIDAR_USE_POLLING:-1}"
+  ports:
+    - "${VIEWER_PORT:-3001}:${VIEWER_PORT:-3001}"
+
+services:
+  processor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spyowl-unified:local
+    volumes:
+      - ./input:/app/input:ro
+      - ./output:/app/output:rw
+      # Bundled defaults for «full» run: responsive srcset, overrides — see app-config/
+      - ./app-config:/app-config:ro
+    environment:
+      # JS minify, Lighthouse mobile throttling, gzip for local static server (perf additions)
+      LANDING_PROCESSOR_MINIFY_JS: "1"
+      LANDING_PROCESSOR_LIGHTHOUSE_THROTTLING: "mobile"
+      LANDING_PROCESSOR_LIGHTHOUSE_GZIP: "1"
+    # Default image CMD runs full pipeline with /app/input and /app/output.
+    # Override flags, e.g.: docker compose run --rm processor --lighthouse
+    # (Lighthouse is opt-in; --skip-lighthouse still disables it if both are passed.)
+    # Resource limits (optional, e.g. CI): https://docs.docker.com/reference/compose-file/deploy/#resources
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '2'
+    #       memory: 4G
+
+  # Lighthouse on ./output/<project>/ (needs index.html). Command (no extra flags):
+  #   docker compose run --rm lighthouse
+  # Auto-pick: subfolders of ./output/ with index.html; names containing "Original" (any case) are skipped unless PROJECT_NAME is set.
+  # If none left or several remain: set PROJECT_NAME in a .env next to this compose file (Compose reads .env by default).
+  # Reports: output/lighthouse/lighthouse-report-mobile-<project>.html and lighthouse-report-desktop-<project>.html
+  lighthouse:
+    build:
+      context: .
+      dockerfile: Dockerfile.lighthouse
+    image: spyowl-lighthouse:local
+    volumes:
+      - ./output:/lighthouse-output:rw
+    environment:
+      PROJECT_NAME: "${PROJECT_NAME:-}"
+
+  # AIO-Checker (Puppeteer): same ./output project as lighthouse (PROJECT_NAME + Original filter).
+  #   docker compose run --rm aio-check
+  #   docker compose run --rm aio-check -- --json
+  # Runtime config (no image rebuild): ./config/checker.config.json is mounted read-only at /spyowl-config
+  # (SPYOWL_CONFIG_ROOT). Legacy ./output/checker.config.json is still used if the config mount has no file.
+  # CHECK_REQUIRE_CHECKER_CONFIG=1 fails when neither path provides checker.config.json.
+  aio-check:
+    build:
+      context: .
+      dockerfile: Dockerfile.check
+    image: spyowl-check:local
+    volumes:
+      # SPYOWL_CONFIG_ROOT inside container (default /spyowl-config) — edit host ./config without rebuild.
+      - ./config:/spyowl-config:ro
+      - ./output:/lighthouse-output:ro
+    working_dir: /app/tools/aio-checker
+    environment:
+      PROJECT_NAME: "${PROJECT_NAME:-}"
+      LIGHTHOUSE_OUTPUT_ROOT: "${LIGHTHOUSE_OUTPUT_ROOT:-/lighthouse-output}"
+      # Host ./config is mounted here; aio-checker-entrypoint prefers ${SPYOWL_CONFIG_ROOT}/checker.config.json.
+      SPYOWL_CONFIG_ROOT: "${SPYOWL_CONFIG_ROOT:-/spyowl-config}"
+      CHECK_REQUIRE_CHECKER_CONFIG: "${CHECK_REQUIRE_CHECKER_CONFIG:-0}"
+
+  # Compilator live reload on the same ./output/<project>/ as lighthouse / aio-check (PROJECT_NAME + Original filter).
+  #   docker compose run --rm --service-ports viewer
+  # `docker compose run` does not publish `ports:` from this file unless you add `--service-ports` (Docker Compose v2).
+  # Host: http://127.0.0.1:${VIEWER_PORT:-3001}/ — container listens on 0.0.0.0 (HOST).
+  # /compilator comes from the image (vendored source baked from ./vendor/compilator). Optional dev override:
+  #   docker compose --profile viewer-dev run --rm --service-ports viewer-dev
+  # viewer-dev bind-mounts ${COMPILATOR_ROOT}:/compilator:rw (overrides baked tree). viewer-only config -> ./config-viewer (ro).
+
+  viewer:
+    <<: *viewer_common
+    volumes:
+      - ./output:/lighthouse-output:rw
+      - ./config-viewer:/spyowl-viewer-config:ro
+
+  viewer-dev:
+    <<: *viewer_common
+    profiles: [viewer-dev]
+    volumes:
+      - ./output:/lighthouse-output:rw
+      - ${COMPILATOR_ROOT:-D:/WORK_EPC/TeamLeader/Compilator}:/compilator:rw
+      - ./config-viewer:/spyowl-viewer-config:ro

@@ -1,0 +1,11 @@
+export const EXIT_CODES = {
+  OK: 0,
+  WARNING: 1,
+  FATAL: 2,
+  CONFIG: 10,
+  INPUT: 11,
+  DEPENDENCY: 12,
+  SECURITY: 13,
+  PIPELINE: 20,
+  INTERNAL: 70,
+};

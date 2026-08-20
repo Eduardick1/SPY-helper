@@ -1,0 +1,31 @@
+{
+  "cssSafelist": [
+    "^vf-",
+    "^vf3-",
+    "viafoura",
+    "cbc-vf",
+    "^data-v-",
+    "pin-line"
+  ],
+  "cssVariablesSafelist": [
+    "^--tw-",
+    "^--primary$",
+    "^--secondary$",
+    "^--default-avatar-color-",
+    "^--accent-color",
+    "^--primary-color",
+    "^--primary-font$",
+    "^--background-color$",
+    "^--default-color$",
+    "^--base-font-size$",
+    "^--base-space-interval$",
+    "^--text-on-",
+    "^--light-text-on-",
+    "^--dark-text-on-",
+    "^--error-color$",
+    "^--warning-color$",
+    "^--success-color$",
+    "^--editors-pick-color$",
+    "^--moderator-color$"
+  ]
+}

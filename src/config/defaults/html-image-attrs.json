@@ -1,0 +1,6 @@
+{
+  "eagerImageCount": 1,
+  "eagerImageIds": ["hero"],
+  "addDecodingAsync": true,
+  "fetchPriorityHighForEager": true
+}

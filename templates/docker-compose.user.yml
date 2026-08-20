@@ -1,0 +1,39 @@
+# How to use:
+#   1. Create a working folder.
+#   2. Inside it create two subfolders: `input/` and `output/`.
+#   3. Drop the SpyOwl .zip (or an unpacked landing with index.html) into `input/`.
+#   4. Copy this file next to `input/`/`output/` and rename it to docker-compose.yml.
+#   5. Run:
+#
+#          docker compose run --rm processor
+#
+# After a few seconds `output/` will contain the cleaned / injected / minified
+# landing plus README.md (the report). Re-running the command always rebuilds
+# `output/` from scratch based on the current `input/` and configs.
+#
+# To run only one step (for debugging; same path pattern as root docker-compose):
+#   docker compose run --rm processor --input /app/input --output /app/output --mode clean
+#   docker compose run --rm processor --input /app/input --output /app/output --mode lighthouse-only
+
+services:
+  processor:
+    # Tag matches root compose default (IMAGE_TAG=latest); build with: docker build -t landing-processor:latest .
+    image: landing-processor:${IMAGE_TAG:-latest}
+    stdin_open: true
+    tty: true
+    volumes:
+      - ${INPUT_DIR:-./input}:/app/input:ro
+      - ${OUTPUT_DIR:-./output}:/app/output
+      # Uncomment to override configs locally
+      # (blacklist.json / macros.conf / our-scripts.html):
+      # - ./landing-processor-config:/app-config:ro
+    environment:
+      LOG_LEVEL: info
+    # On Linux uncomment to avoid root-owned files in `output/` (ignored on Windows/macOS):
+    # user: "${UID:-1000}:${GID:-1000}"
+    # Режим process-spyowl задан по умолчанию в cli.js; пути — как в корневом docker-compose.yml
+    command:
+      - "--input"
+      - "/app/input"
+      - "--output"
+      - "/app/output"

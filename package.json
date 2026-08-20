@@ -1,0 +1,38 @@
+{
+  "name": "landing-processor",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "landing-processor": "src/cli.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check-kpi": "node scripts/check-report-kpi.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "ajv": "8.18.0",
+    "chalk": "5.6.2",
+    "cheerio": "1.2.0",
+    "chrome-launcher": "1.2.1",
+    "commander": "14.0.3",
+    "csso": "5.0.5",
+    "html-minifier-terser": "7.2.0",
+    "iconv-lite": "0.7.2",
+    "lighthouse": "12.8.2",
+    "listr2": "10.2.1",
+    "postcss": "^8.5.14",
+    "postcss-value-parser": "^4.2.0",
+    "purgecss": "8.0.0",
+    "sharp": "0.34.5",
+    "terser": "5.46.1",
+    "yauzl": "3.3.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "4.1.4",
+    "vitest": "4.1.4"
+  }
+}

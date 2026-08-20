@@ -1,0 +1,5 @@
+{
+  "defaultAnchor": "#form",
+  "whitelist": ["mailto:", "tel:", "javascript:void(0)", "javascript:;"],
+  "keepHostnames": []
+}

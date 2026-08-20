@@ -1,0 +1,7 @@
+{
+  "preconnectOrigins": [],
+  "lcpPreload": {
+    "enabled": false,
+    "maxImages": 1
+  }
+}

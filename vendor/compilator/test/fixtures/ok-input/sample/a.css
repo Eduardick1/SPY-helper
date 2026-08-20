@@ -1,0 +1,3 @@
+p { color: red; }
+@import url("{{cdn}}/x.css");
+:root { --c: url("{{cdn}}/img/b.png"); }

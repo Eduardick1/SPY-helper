@@ -1,0 +1,16 @@
+# Prod-like static HTTP for Lighthouse / browser checks (gzip, optional hashed-asset caching).
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.lighthouse-prodlike.yml up nginx
+#
+# Example URL (processor writes to ./output/<project-folder>/…):
+#   http://localhost:8080/<project-folder>/index.html
+#
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./output:/usr/share/nginx/html:ro
+      - ./templates/nginx-lighthouse.conf:/etc/nginx/conf.d/default.conf:ro

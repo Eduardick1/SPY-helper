@@ -1,0 +1,6 @@
+{
+  "minBytesForWebp": 0,
+  "smallImageMaxBytes": 10240,
+  "preferAvif": false,
+  "responsiveSrcset": false
+}

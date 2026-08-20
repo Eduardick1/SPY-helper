@@ -1,0 +1,28 @@
+<!--
+  Default our-scripts template. Copy to /app-config/our-scripts.html and edit
+  freely. Each top-level element MUST carry data-spyowl-our="<kind>" - this
+  marker is how the pipeline deletes and re-creates our injected tags on every
+  run (idempotency).
+
+  Placeholders like {TRACKING_DOMAIN} are resolved at Step 4 (macros.conf).
+-->
+
+<link data-spyowl-our="preconnect" rel="preconnect" href="{TRACKING_DOMAIN}">
+
+<script data-spyowl-our="tracking" src="{TRACKING_DOMAIN}/click.js?cid={CLICKID}&offer={OFFER_ID}"></script>
+
+<script data-spyowl-our="offer">
+  window.__OFFER = {
+    id: "{OFFER_ID}",
+    name: "{OFFER_NAME}",
+    sub1: "{SUB1}",
+    sub2: "{SUB2}",
+    sub3: "{SUB3}",
+    sub4: "{SUB4}",
+    sub5: "{SUB5}",
+    geo: "{GEO}",
+    lang: "{LANG}"
+  };
+</script>
+
+<script data-spyowl-our="antifraud" src="{ANTIFRAUD_ENDPOINT}/guard.js" async></script>

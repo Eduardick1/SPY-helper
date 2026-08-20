@@ -1,0 +1,45 @@
+# AIO-Checker: Node 22 + system Chromium for Puppeteer 23 (no bundled browser download).
+FROM node:22-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        chromium \
+        curl \
+        fonts-liberation \
+        libasound2 \
+        libatk-bridge2.0-0 \
+        libatk1.0-0 \
+        libcups2 \
+        libdbus-1-3 \
+        libdrm2 \
+        libgbm1 \
+        libgtk-3-0 \
+        libnspr4 \
+        libnss3 \
+        libxcomposite1 \
+        libxdamage1 \
+        libxfixes3 \
+        libxkbcommon0 \
+        libxrandr2 \
+        libpango-1.0-0 \
+        libpangocairo-1.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV CHROME_PATH=/usr/bin/chromium \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+    PUPPETEER_SKIP_DOWNLOAD=true \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+
+WORKDIR /app/tools/aio-checker
+
+COPY tools/aio-checker/package.json tools/aio-checker/package-lock.json ./
+
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --omit=dev --no-audit --no-fund
+
+COPY tools/aio-checker/ ./
+
+COPY docker/aio-checker-entrypoint.sh /usr/local/bin/aio-checker-entrypoint.sh
+RUN chmod +x /usr/local/bin/aio-checker-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/aio-checker-entrypoint.sh"]

@@ -1,0 +1,34 @@
+# Headless Chromium + Lighthouse CLI for static output/ audits (linux/amd64).
+FROM node:22-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        chromium \
+        curl \
+        fonts-liberation \
+        libasound2 \
+        libatk-bridge2.0-0 \
+        libatk1.0-0 \
+        libcups2 \
+        libdbus-1-3 \
+        libdrm2 \
+        libgbm1 \
+        libgtk-3-0 \
+        libnspr4 \
+        libnss3 \
+        libxcomposite1 \
+        libxdamage1 \
+        libxfixes3 \
+        libxkbcommon0 \
+        libxrandr2 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV CHROME_PATH=/usr/bin/chromium \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+
+RUN npm install -g lighthouse@12 serve@14
+
+COPY docker/lighthouse-entrypoint.sh /usr/local/bin/lighthouse-entrypoint.sh
+RUN chmod +x /usr/local/bin/lighthouse-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/lighthouse-entrypoint.sh"]

@@ -1,0 +1,8 @@
+# Build context = SpyOwlUnified root only.
+node_modules
+input
+output
+.git
+.gitignore
+**/.DS_Store
+Thumbs.db
